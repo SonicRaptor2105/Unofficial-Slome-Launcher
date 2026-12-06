@@ -171,13 +171,13 @@ class Launcher(tkinter.Tk):
                 self.statusLabel.config(text=f"Extracting {filePath.name}...")
                 slomePathEXE = unzipFile(filePath) #Unzip the game first then run it
             self.statusLabel.config(text=f"Launching {filePath.name}...")
-            logPath = HOME / "instances" / filePath.name / "logs" / datetime.datetime.now().strftime("%d-%m-%Y_%H-%M-%S.log")
+            logPath = HOME / "instances" / (filePath.name if filePath.is_dir() else filePath.stem) / "logs" / datetime.datetime.now().strftime("%d-%m-%Y_%H-%M-%S.log")
             logPath.parent.mkdir(parents=True, exist_ok=True)
             args = [
                 "-logFile", str(logPath),
                 "-logflush"
             ]
-            dataDir = HOME / "instances" / filePath.name
+            dataDir = HOME / "instances" / (filePath.name if filePath.is_dir() else filePath.stem) #Ensures that any zipped versions won't have their instance saved as version.zip
             dataDir.mkdir(parents=True, exist_ok=True)
             env = os.environ.copy()
 
@@ -297,7 +297,7 @@ class Launcher(tkinter.Tk):
         img = tkinter.Label(self.statusFrame, image=photo)
         img.image = photo
         img.pack(pady=10)
-        title = tkinter.Label(self.statusFrame, text=versionPath.name if versionPath.is_dir() else versionPath.stem, wraplength=90, justify="center")
+        title = tkinter.Label(self.statusFrame, text=versionPath.name if versionPath.is_dir() else versionPath.stem, wraplength=90, justify="center", font=("TkDefaultFont", 10, "bold"))
         title.pack()
         running = self.running.find(vid=vid)
         if running: #Add a close button for when the version is running
@@ -317,7 +317,7 @@ class Launcher(tkinter.Tk):
                 command=lambda p=versionPath, v=vid: self.launchVersion(filePath=p, vid=v, showLog=True)
             )
         controlBtn.pack()
-        savesFolder = HOME / "instances" / versionPath.name
+        savesFolder = HOME / "instances" / (versionPath.name if versionPath.is_dir() else versionPath.stem)
         savesFolder.mkdir(parents=True, exist_ok=True) #Ensure it exists
         saveFolderBtn = tkinter.Button(
             self.statusFrame,
@@ -330,12 +330,12 @@ class Launcher(tkinter.Tk):
     def settingsMenu(self):
         settingsMenu = tkinter.Toplevel(self) #Settings menu as a new window
         settingsMenu.title(f"Settings")
-        settingsMenu.geometry("500x300")
+        settingsMenu.geometry("400x300")
         settingsMenu.resizable(False, False)
         cleanUpBtn = tkinter.Button(
             settingsMenu,
             text="Cleanup",
             relief="flat",
-            command=lambda: (cleanUp(None), cleanCache()) #Run all cleanups
+            command=lambda: (cleanUp(None), cleanCache(), settingsMenu.destroy()) #Run all cleanups
         )
         cleanUpBtn.pack()
