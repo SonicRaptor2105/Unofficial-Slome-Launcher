@@ -163,7 +163,7 @@ namespace Doorstop
                 LauncherDump += "\n Mods loaded:";
                 foreach (Type mod in sortedMods)
                 {
-                    LauncherDump += $"\n - {mod.Namespace} v{mod.Assembly.GetName().Version}";
+                    LauncherDump += $"\n - {mod.Namespace}";
                     try
                     {
                         FieldInfo field = mod.GetField("OnStart");
